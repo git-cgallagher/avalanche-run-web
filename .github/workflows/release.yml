@@ -24,12 +24,15 @@ jobs:
             args: --bundles nsis
             files: src-tauri/target/release/bundle/nsis/*.exe
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20  # the v0.4.0 build took 290 s; the same build in CI has taken up to 375 s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: npm
+          # No dependency cache in a release: npm ci installs from package-lock.json, so nothing
+          # saved by another run goes into the published files.
+          package-manager-cache: false
       - name: Check tag matches versions
         shell: bash
         run: |
@@ -52,6 +55,7 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-24.04
+    timeout-minutes: 10  # the v0.4.0 publish took 10 s
     permissions:
       contents: write  # create the release and upload assets
     steps:
@@ -59,7 +63,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: npm
+          # No dependency cache in a release: npm ci installs from package-lock.json, so nothing
+          # saved by another run goes into the published files.
+          package-manager-cache: false
       - name: Browser build zip
         run: |
           set -euo pipefail
