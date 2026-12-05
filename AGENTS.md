@@ -22,6 +22,12 @@ Tauri 2 for macOS and Windows. A port of the SpriteKit original in `~/Code/avala
 2. After merging, tag `main` with `vX.Y.Z` and push it. `release.yml` checks the versions match, builds the macOS universal DMG
    and the Windows NSIS installer, zips the browser build, and publishes a release with that version's CHANGELOG notes.
 
+`release.yml` restores no dependency cache: its `setup-node` steps set `package-manager-cache: false` and no `cache:`, so
+`npm ci` installs from `package-lock.json` and nothing saved by an earlier run goes into the installers or the zip it
+publishes. Keep it that way; `ci.yml` keeps `cache: npm`, since its jobs publish nothing. Every job has a `timeout-minutes`
+of about three times its slowest green run, and never under 10: 20 for the Tauri builds (CI `desktop` and release `build`;
+the slowest so far took 375 s) and 10 for `web` and `publish`. If builds get much slower, raise the limits with them.
+
 Unsigned: macOS is ad-hoc signed (`signingIdentity: "-"`) and not notarized, and Windows isn't code-signed. The README covers
 "Open Anyway" and SmartScreen's "Run anyway". Proper signing needs an Apple Developer membership ($99/yr) and a Windows
 certificate or Azure Trusted Signing.
