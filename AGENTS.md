@@ -45,4 +45,5 @@ because screenshots blur the page.
 - Originality rule: this is its own game. Don't add mechanics, characters or art copied from any existing skiing game.
   The yeti is a horned periwinkle fuzzball that throws snowballs from the sidelines, never a pursuer that eats the skier.
 - Dependency versions were pinned at least two weeks old when added (Tauri CLI 2.12.2, tauri 2.12.3, tauri-build 2.7.2,
-  Vite 8.3.4, TypeScript 7.0.2).
+  Vite 8.3.4, TypeScript 7.0.2). Updates follow the same rule: `dependabot.yml` has a 14-day `cooldown` for npm and
+  cargo, which security updates skip.
